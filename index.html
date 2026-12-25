@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portal del Empleado</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f4f6f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+    .card {
+      background: #ffffff;
+      padding: 28px 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+    }
+    h2 { margin-top: 0; color: #1f2937; font-size: 20px; }
+    p { color: #4b5563; font-size: 14px; }
+    #btn-google { display: flex; justify-content: center; margin-top: 20px; }
+    #error { color: #b91c1c; background: #fee2e2; padding: 10px; border-radius: 8px; margin-top: 16px; font-size: 13px; display: none; }
+    #loading { color: #2563eb; margin-top: 16px; font-size: 14px; display: none; }
+    .datos-empleado { text-align: left; margin-top: 16px; }
+    .dato-item { padding: 10px 0; border-bottom: 1px solid #e5e7eb; }
+    .dato-item:last-child { border-bottom: none; }
+    .label { font-size: 12px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; }
+    .valor { font-size: 16px; color: #111827; font-weight: 600; margin-top: 2px; }
+    .btn-salir {
+      margin-top: 20px;
+      background: #e5e7eb;
+      color: #374151;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card" id="pantalla-login">
+    <h2>Portal del Empleado</h2>
+    <p>Ingresá con tu cuenta de Google para consultar tus datos personales.</p>
+
+    <div id="g_id_onload"
+         data-client_id="650912947479-fg40s9tfcv0p8j9kqeafiiqdccqhnn9o.apps.googleusercontent.com"
+         data-context="signin"
+         data-ux_mode="popup"
+         data-callback="handleCredentialResponse"
+         data-auto_prompt="false">
+    </div>
+
+    <div id="btn-google">
+      <div class="g_id_signin"
+           data-type="standard"
+           data-shape="rectangular"
+           data-theme="outline"
+           data-text="signin_with"
+           data-size="large"
+           data-logo_alignment="left">
+      </div>
+    </div>
+
+    <div id="loading">Verificando tu cuenta...</div>
+    <div id="error"></div>
+  </div>
+
+  <div class="card" id="pantalla-datos" style="display: none;">
+    <h2>Mis Datos</h2>
+    <div class="datos-empleado">
+      <div class="dato-item">
+        <div class="label">Legajo</div>
+        <div class="valor" id="res-legajo"></div>
+      </div>
+      <div class="dato-item">
+        <div class="label">Apellido y Nombre</div>
+        <div class="valor" id="res-nombre"></div>
+      </div>
+      <div class="dato-item">
+        <div class="label">CUIL</div>
+        <div class="valor" id="res-cuil"></div>
+      </div>
+      <div class="dato-item">
+        <div class="label">Correo registrado</div>
+        <div class="valor" id="res-mail"></div>
+      </div>
+    </div>
+    <button class="btn-salir" onclick="cerrarSesion()">Cerrar sesión</button>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_EXEC_URL = 'https://script.google.com/macros/s/AKfycbyDWuziNT269us_qAEEBmdnn4MvSSL6AlvIlRt_UIu4fe5pwTN2qA_5N0Ac0-C7XZWs/exec';
+
+    function handleCredentialResponse(response) {
+      document.getElementById('error').style.display = 'none';
+      document.getElementById('loading').style.display = 'block';
+
+      fetch(APPS_SCRIPT_EXEC_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ credential: response.credential })
+      })
+      .then(function(res) { return res.json(); })
+      .then(function(resultado) {
+        document.getElementById('loading').style.display = 'none';
+
+        if (!resultado.autorizado) {
+          mostrarError(resultado.error || 'Acceso denegado.');
+          return;
+        }
+
+        const d = resultado.datos;
+        document.getElementById('res-legajo').textContent = d.legajo;
+        document.getElementById('res-nombre').textContent = d.apellido + ', ' + d.nombre;
+        document.getElementById('res-cuil').textContent = d.cuil;
+        document.getElementById('res-mail').textContent = d.mail;
+
+        document.getElementById('pantalla-login').style.display = 'none';
+        document.getElementById('pantalla-datos').style.display = 'block';
+      })
+      .catch(function(err) {
+        document.getElementById('loading').style.display = 'none';
+        mostrarError('Error de conexión con el servidor: ' + err.message);
+      });
+    }
+
+    function mostrarError(mensaje) {
+      const errorDiv = document.getElementById('error');
+      errorDiv.textContent = mensaje;
+      errorDiv.style.display = 'block';
+    }
+
+    function cerrarSesion() {
+      document.getElementById('pantalla-datos').style.display = 'none';
+      document.getElementById('pantalla-login').style.display = 'block';
+      document.getElementById('error').style.display = 'none';
+    }
+  </script>
+</body>
+</html>
