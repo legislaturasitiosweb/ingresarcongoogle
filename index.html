@@ -52,7 +52,7 @@
 <body>
 
   <div class="card" id="pantalla-login">
-    <h2>Portal del Agente 4444 </h2>
+    <h2>Portal del Agente</h2>
     <p>Ingresá con tu cuenta de Google para consultar tus datos personales.</p>
 
     <div id="g_id_onload"
@@ -79,7 +79,7 @@
   </div>
 
   <div class="card" id="pantalla-datos" style="display: none;">
-    <h2>Mis Datos 777</h2>
+    <h2>Datos personales</h2>
     <div class="datos-empleado">
       <div class="dato-item">
         <div class="label">Legajo</div>
@@ -111,6 +111,7 @@
   </div>
 
   <script>
+    // toma los datos del sheet
     const APPS_SCRIPT_EXEC_URL = 'https://script.google.com/macros/s/AKfycbxDWdKVSin45hFstT3FJaUiBZQDpFSj8zweixoG12jSeS7ih3kNediD2oPZzNsJ5ZJc/exec';
 
     function handleCredentialResponse(response) {
